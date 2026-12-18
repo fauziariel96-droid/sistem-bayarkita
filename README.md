@@ -45,9 +45,9 @@ BayarKita/
 
 ## Data Akun / NIM & ID Demo untuk Pengujian
 - **NIM Demo SPP:**
-  - `231011403077` — Andi Pratama *(default demo)*
-  - `231011403088` — Siti Nurhaliza
-  - `231011403099` — Bagas Kara
+  - `231011403077` — Ariel Fauzi Purnomo *(default demo)*
+  - `231011403088` — Budi Santoso
+  - `231011403099` — Siti Rahmawati
 - **PLN:** `PLN10001`, `PLN10002`, `PLN10003`, `PLN10004` (Lunas), `PLN10005`
 - **PDAM:** `PDAM20001`, `PDAM20002`, `PDAM20003` (Lunas)
 - **Internet:** `NET30001`, `NET30002`, `NET30003` (Lunas)
