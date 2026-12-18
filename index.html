@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BayarKita — Pembayaran Tagihan Multi-Layanan & Pengisian Pulsa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="App.closeSidebar()"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="assets/images/logo.svg" alt="Logo BayarKita" />
+        <div>
+          <h1>BayarKita</h1>
+          <span>Digital Payment</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-page="dashboard">
+          <i class="fa-solid fa-house"></i><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-page="bills">
+          <i class="fa-solid fa-file-invoice-dollar"></i><span>Bayar Tagihan</span>
+        </button>
+        <button class="nav-item" data-page="spp">
+          <i class="fa-solid fa-graduation-cap"></i><span>Biaya Kuliah / SPP</span>
+        </button>
+        <button class="nav-item" data-page="pulsa">
+          <i class="fa-solid fa-mobile-screen-button"></i><span>Isi Pulsa & Data</span>
+        </button>
+        <button class="nav-item" data-page="history">
+          <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Transaksi</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <strong><i class="fa-solid fa-shield-check"></i> Mode Simulasi UAS</strong>
+        Seluruh transaksi tersimpan lokal di browser menggunakan LocalStorage.
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="App.toggleSidebar()" aria-label="Buka menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="pageSubtitle">Ringkasan saldo, tagihan, dan aktivitas terbaru Anda</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="icon-action" onclick="App.toggleTheme()" title="Ganti Tema Gelap/Terang">
+            <i class="fa-solid fa-moon" id="themeIcon"></i>
+          </button>
+          <button class="icon-action" onclick="App.toast('Tidak ada notifikasi tagihan mendesak baru.', 'info')" title="Notifikasi">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notif-dot"></span>
+          </button>
+          <button class="profile-pill" onclick="App.openProfileModal()">
+            <div class="avatar">AP</div>
+            <div class="profile-text">
+              <strong id="headerUserName">Andi Pratama</strong>
+              <small id="headerUserNim">NIM 231011403077</small>
+            </div>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section class="page-section active" id="page-dashboard">
+          <div class="stat-grid">
+            <div class="stat-card primary">
+              <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
+              <div>
+                <small>Saldo Simulasi</small>
+                <h3 id="dashSaldo">Rp5.000.000</h3>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-sky"><i class="fa-solid fa-receipt"></i></div>
+              <div>
+                <small>Total Transaksi</small>
+                <h3 id="dashTxCount">0</h3>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-amber"><i class="fa-solid fa-hourglass-half"></i></div>
+              <div>
+                <small>Tagihan Belum Dibayar</small>
+                <h3 id="dashUnpaid">0</h3>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-teal"><i class="fa-solid fa-chart-line"></i></div>
+              <div>
+                <small>Total Pengeluaran</small>
+                <h3 id="dashSpending">Rp0</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="promo-banner">
+            <div>
+              <span class="promo-tag">PROMO DESEMBER 2026</span>
+              <h3>Bebas Biaya Admin Bayar SPP & Listrik!</h3>
+              <p>Gunakan metode Virtual Account atau QRIS di BayarKita untuk pengalaman pembayaran cepat dan aman (simulasi).</p>
+            </div>
+            <button class="btn btn-light" onclick="App.navigate('spp')">
+              Bayar SPP Sekarang <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="quick-grid">
+            <button class="quick-btn" onclick="App.quickGoBill('PLN')">
+              <span class="quick-icon bg-amber"><i class="fa-solid fa-bolt"></i></span>
+              <span>PLN</span>
+            </button>
+            <button class="quick-btn" onclick="App.quickGoBill('PDAM')">
+              <span class="quick-icon bg-sky"><i class="fa-solid fa-droplet"></i></span>
+              <span>PDAM</span>
+            </button>
+            <button class="quick-btn" onclick="App.quickGoBill('Internet')">
+              <span class="quick-icon bg-indigo"><i class="fa-solid fa-wifi"></i></span>
+              <span>Internet</span>
+            </button>
+            <button class="quick-btn" onclick="App.navigate('spp')">
+              <span class="quick-icon bg-teal"><i class="fa-solid fa-graduation-cap"></i></span>
+              <span>SPP Kuliah</span>
+            </button>
+            <button class="quick-btn" onclick="App.navigate('pulsa')">
+              <span class="quick-icon bg-rose"><i class="fa-solid fa-mobile-screen-button"></i></span>
+              <span>Pulsa & Data</span>
+            </button>
+          </div>
+
+          <div class="dash-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3><i class="fa-solid fa-chart-column text-primary"></i> Grafik Pengeluaran per Kategori</h3>
+                <span class="badge badge-info">Real-time</span>
+              </div>
+              <canvas id="spendingChart"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Transaksi Terbaru</h3>
+                <button class="btn btn-outline btn-sm" onclick="App.navigate('history')">Semua</button>
+              </div>
+              <div class="recent-list" id="recentTxList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BAYAR TAGIHAN -->
+        <section class="page-section" id="page-bills">
+          <div class="card">
+            <div class="bill-cat-tabs">
+              <button class="bill-cat-btn active" data-cat="PLN" onclick="App.selectBillCategory('PLN')">
+                <i class="fa-solid fa-bolt"></i> PLN
+              </button>
+              <button class="bill-cat-btn" data-cat="PDAM" onclick="App.selectBillCategory('PDAM')">
+                <i class="fa-solid fa-droplet"></i> PDAM
+              </button>
+              <button class="bill-cat-btn" data-cat="Internet" onclick="App.selectBillCategory('Internet')">
+                <i class="fa-solid fa-wifi"></i> Internet
+              </button>
+              <button class="bill-cat-btn" data-cat="Seminar" onclick="App.selectBillCategory('Seminar')">
+                <i class="fa-solid fa-ticket"></i> Seminar / Event
+              </button>
+            </div>
+
+            <label class="field-label" id="billInputLabel" for="billCustomerInput">Nomor Pelanggan PLN</label>
+            <div class="input-row">
+              <input type="text" id="billCustomerInput" class="form-control" placeholder="Masukkan nomor pelanggan..." onkeydown="if(event.key==='Enter')App.checkBill()" />
+              <button class="btn btn-primary" onclick="App.checkBill()">
+                <i class="fa-solid fa-magnifying-glass"></i> Cek Tagihan
+              </button>
+            </div>
+            <div class="chip-row">
+              <small>Contoh ID demo:</small>
+              <div id="billSampleChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+            </div>
+
+            <div id="billResultBox">
+              <div class="empty-state">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+                <h4>Belum ada tagihan dicek</h4>
+                <p>Masukkan nomor pelanggan atau klik salah satu contoh ID demo di atas.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. BIAYA KULIAH / SPP -->
+        <section class="page-section" id="page-spp">
+          <div class="card">
+            <label class="field-label" for="nimInput">Nomor Induk Mahasiswa (NIM)</label>
+            <div class="input-row">
+              <input type="text" id="nimInput" class="form-control" placeholder="Contoh: 231011403077" onkeydown="if(event.key==='Enter')App.checkSPP()" />
+              <button class="btn btn-teal" onclick="App.checkSPP()">
+                <i class="fa-solid fa-search"></i> Lihat Tagihan Semester
+              </button>
+            </div>
+            <div class="chip-row">
+              <small>NIM demo:</small>
+              <button type="button" class="chip" onclick="App.fillNimSample('231011403077')">231011403077 (Andi)</button>
+              <button type="button" class="chip" onclick="App.fillNimSample('231011403088')">231011403088 (Siti)</button>
+              <button type="button" class="chip" onclick="App.fillNimSample('231011403099')">231011403099 (Bagas)</button>
+            </div>
+
+            <div id="sppResultBox">
+              <div class="empty-state">
+                <i class="fa-solid fa-graduation-cap"></i>
+                <h4>Cek Tagihan SPP / UKT</h4>
+                <p>Masukkan NIM mahasiswa atau klik NIM demo di atas untuk melihat daftar cicilan semester.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PULSA & PAKET DATA -->
+        <section class="page-section" id="page-pulsa">
+          <div class="telco-layout">
+            <div class="card">
+              <label class="field-label">Pilih Provider (atau otomatis dari prefix nomor)</label>
+              <div class="provider-grid" id="providerGrid"></div>
+
+              <label class="field-label" for="phoneInput">Nomor Handphone</label>
+              <input type="tel" id="phoneInput" class="form-control" maxlength="13" placeholder="081234567890" />
+              <span class="input-hint" id="phoneValidationHint">Masukkan nomor HP dimulai dengan 08 (10–13 digit).</span>
+
+              <div class="telco-tabs">
+                <button type="button" class="telco-tab active" data-tab="pulsa" onclick="App.switchTelcoTab('pulsa')">
+                  <i class="fa-solid fa-mobile-screen"></i> Pulsa
+                </button>
+                <button type="button" class="telco-tab" data-tab="data" onclick="App.switchTelcoTab('data')">
+                  <i class="fa-solid fa-globe"></i> Paket Data
+                </button>
+              </div>
+
+              <div class="product-grid" id="telcoProductGrid"></div>
+            </div>
+
+            <div class="card preview-card">
+              <div class="card-header">
+                <h3>Preview Pembelian</h3>
+                <span class="badge badge-info">Simulasi</span>
+              </div>
+              <div class="detail-rows">
+                <div><span>Provider</span><strong id="prevProvider">Telkomsel</strong></div>
+                <div><span>Nomor Tujuan</span><strong id="prevPhone">-</strong></div>
+                <div><span>Produk</span><strong id="prevProduct">Pulsa Rp25.000</strong></div>
+                <div class="total-row"><span>Total Harga</span><strong id="prevPrice">Rp26.500</strong></div>
+              </div>
+              <button type="button" class="btn btn-primary btn-lg" id="btnBuyTelco" style="width:100%;margin-top:14px;" disabled onclick="App.buyTelco()">
+                <i class="fa-solid fa-bolt"></i> Lanjut ke Pembayaran
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. RIWAYAT TRANSAKSI -->
+        <section class="page-section" id="page-history">
+          <div class="card">
+            <div class="filter-bar">
+              <input type="text" id="historySearch" class="form-control" placeholder="Cari nomor transaksi, layanan, metode..." />
+              <select id="historyCategory" class="form-control">
+                <option value="all">Semua Kategori</option>
+                <option value="PLN">PLN</option>
+                <option value="PDAM">PDAM</option>
+                <option value="Internet">Internet</option>
+                <option value="Seminar">Seminar/Event</option>
+                <option value="SPP">SPP</option>
+                <option value="Pulsa">Pulsa</option>
+                <option value="Paket Data">Paket Data</option>
+              </select>
+              <input type="date" id="historyDate" class="form-control" />
+              <button class="btn btn-danger" onclick="App.confirmClearHistory()">
+                <i class="fa-solid fa-trash"></i> Hapus Semua
+              </button>
+            </div>
+
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No. Transaksi</th>
+                    <th>Tanggal</th>
+                    <th>Jenis</th>
+                    <th>Nama Layanan</th>
+                    <th>Nominal</th>
+                    <th>Metode</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state" id="historyEmpty" style="display:none;">
+              <i class="fa-regular fa-folder-open"></i>
+              <h4>Tidak ada riwayat transaksi</h4>
+              <p>Coba ubah filter pencarian atau lakukan transaksi simulasi terlebih dahulu.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div class="modal" id="paymentModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3><i class="fa-solid fa-credit-card text-primary"></i> Pembayaran BayarKita</h3>
+        <button class="modal-close" onclick="Payment.close()" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="paymentModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Generic Modal (Profile / Detail / Confirm) -->
+  <div class="modal" id="genericModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <h3 id="genericModalTitle">Informasi</h3>
+        <button class="modal-close" onclick="App.closeGenericModal()" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="genericModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/payment.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+```[cite: 3]
+
+Agar seluruh fitur dan gaya tampilannya berjalan normal, file ini perlu tetap berada di dalam folder `BayarKita/` bersama `css/style.css`, `js/*.js`, dan `assets/images/logo.svg` (semuanya sudah tersedia di **`BayarKita_UAS_Pemrograman_Web_II.zip`**)[cite: 1, 2, 3].
