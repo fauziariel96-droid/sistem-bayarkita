@@ -1,357 +1,1853 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BayarKita — Pembayaran Tagihan Multi-Layanan & Pengisian Pulsa</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-  <link rel="stylesheet" href="css/style.css" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BayarKita - Pembayaran Digital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+--primary:#164e63;
+--secondary:#0d9488;
+--accent:#14b8a6;
+--bg:#f3f6fa;
+--white:#fff;
+--text:#172b4d;
+--muted:#8392a5;
+--border:#e6ebf1;
+--success:#16a36a;
+--danger:#e05252;
+--shadow:0 5px 25px rgba(23,43,77,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* LOGIN */
+#loginPage{
+min-height:100vh;display:flex;align-items:center;justify-content:center;
+background:linear-gradient(135deg,#103c52,#087e80);
+padding:20px
+}
+.login-container{
+width:100%;max-width:430px;background:white;border-radius:22px;
+padding:42px;box-shadow:0 25px 80px #001e3c55
+}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:35px}
+.logo-icon{
+width:48px;height:48px;border-radius:14px;background:var(--secondary);
+display:grid;place-items:center;color:white;font-size:23px
+}
+.login-logo h2{font-size:23px;font-weight:800;color:var(--primary)}
+.login-logo span{font-size:11px;color:var(--muted)}
+.login-container h1{font-size:25px;margin-bottom:8px}
+.login-container>p{color:var(--muted);margin-bottom:28px}
+.field{margin-bottom:18px}
+.field label{display:block;font-weight:600;margin-bottom:9px;font-size:13px}
+.field input,.field select{
+width:100%;padding:14px;border:1px solid var(--border);
+border-radius:10px;outline:none;background:white;color:var(--text)
+}
+.field input:focus,.field select:focus{border-color:var(--secondary)}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:45px}
+.password-wrap button{
+position:absolute;right:13px;top:13px;border:0;background:none;color:var(--muted)
+}
+.login-options{display:flex;justify-content:space-between;align-items:center;margin:5px 0 23px;font-size:12px}
+.login-options label{display:flex;gap:7px;align-items:center}
+.login-btn{
+width:100%;border:0;border-radius:10px;padding:15px;
+background:var(--secondary);color:white;font-weight:700;font-size:14px
+}
+.login-btn:hover{background:var(--primary)}
+.login-footer{text-align:center;color:var(--muted);font-size:11px;margin-top:25px}
+.login-error{color:var(--danger);font-size:12px;margin-bottom:12px}
+
+/* APP */
+#app{display:none}
+.sidebar{
+width:255px;background:#fff;position:fixed;left:0;top:0;bottom:0;
+padding:25px 17px;border-right:1px solid var(--border);z-index:20;
+display:flex;flex-direction:column
+}
+.brand{display:flex;align-items:center;gap:12px;padding:0 10px 32px}
+.brand .logo-icon{width:43px;height:43px}
+.brand h2{font-size:19px;color:var(--primary)}
+.brand p{font-size:10px;color:var(--muted);margin-top:3px}
+.nav-label{font-size:10px;color:#a3afbd;font-weight:700;padding:12px 12px}
+.nav-link{
+display:flex;align-items:center;gap:13px;padding:13px 14px;
+border-radius:10px;color:#748297;margin-bottom:5px;
+font-weight:600;font-size:13px;border:0;background:transparent;width:100%;text-align:left
+}
+.nav-link i{width:19px;font-size:16px}
+.nav-link:hover,.nav-link.active{background:#e8f6f4;color:var(--secondary)}
+.sidebar-bottom{margin-top:auto}
+.profile-mini{border-top:1px solid var(--border);padding:17px 5px 0;display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;background:#d8f2ed;color:var(--primary);border-radius:50%;display:grid;place-items:center;font-weight:800}
+.profile-mini strong{font-size:12px}
+.profile-mini small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.logout{margin-left:auto;border:0;background:none;color:var(--muted);font-size:16px}
+
+.main{margin-left:255px;min-height:100vh}
+.topbar{
+height:76px;background:white;border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;padding:0 35px;
+position:sticky;top:0;z-index:10
+}
+.topbar h3{font-size:17px}
+.top-right{display:flex;align-items:center;gap:20px}
+.top-right button{border:0;background:none;color:#748297;font-size:17px}
+.top-user{display:flex;align-items:center;gap:10px}
+.top-user strong{font-size:12px}
+.top-user small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.content{padding:30px 35px;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.page-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:15px}
+.page-heading h1{font-size:23px}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:7px}
+.date-label{color:var(--muted);font-size:12px}
+.card{background:white;border:1px solid var(--border);border-radius:15px;padding:22px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:18px}
+.stats-grid{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.stat-card{display:flex;align-items:center;gap:15px}
+.stat-icon{width:47px;height:47px;border-radius:13px;display:grid;place-items:center;font-size:19px}
+.stat-icon.teal{background:#e3f6f2;color:#0c9488}
+.stat-icon.blue{background:#e8f0ff;color:#4379dc}
+.stat-icon.orange{background:#fff1e3;color:#e68a32}
+.stat-icon.purple{background:#f1eaff;color:#8b63ce}
+.stat-card small{color:var(--muted);font-size:11px}
+.stat-card h2{font-size:21px;margin-top:7px}
+.balance-card{
+background:linear-gradient(120deg,#123e54,#087e80);
+color:white;border:0;position:relative;overflow:hidden
+}
+.balance-card:after{
+content:"";position:absolute;width:240px;height:240px;border:1px solid #ffffff20;
+border-radius:50%;right:-50px;top:-100px;box-shadow:0 0 0 35px #ffffff0b,0 0 0 70px #ffffff08
+}
+.balance-card small{color:#d1eeea}
+.balance-card h1{font-size:31px;margin:13px 0}
+.balance-card button{background:#ffffff22;color:white;border:1px solid #ffffff55;padding:10px 15px;border-radius:8px;font-size:11px}
+.dashboard-grid{grid-template-columns:1.4fr 1fr;margin-bottom:22px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:19px}
+.section-title h3{font-size:15px}
+.section-title a{color:var(--secondary);font-size:11px;cursor:pointer}
+.quick-grid{grid-template-columns:repeat(5,1fr)}
+.quick-item{text-align:center;cursor:pointer;border:0;background:none;color:var(--text)}
+.quick-item .quick-icon{
+width:52px;height:52px;border-radius:14px;background:#e9f6f3;color:var(--secondary);
+display:grid;place-items:center;margin:0 auto 10px;font-size:20px
+}
+.quick-item span{font-size:11px;font-weight:600}
+.promo{
+background:linear-gradient(120deg,#e1f6f1,#f0fbf9);
+border-radius:13px;padding:20px;display:flex;align-items:center;justify-content:space-between;
+margin-bottom:22px
+}
+.promo h3{font-size:16px;color:#145c57}
+.promo p{font-size:11px;color:#567c78;margin-top:7px}
+.promo i{font-size:40px;color:#159c8d;opacity:.7}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{text-align:left;font-size:10px;color:var(--muted);font-weight:700;padding:13px 12px;border-bottom:1px solid var(--border)}
+td{padding:15px 12px;border-bottom:1px solid #f0f2f5;font-size:12px}
+.status{padding:6px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.status.success{background:#e3f7ed;color:#138653}
+.status.pending{background:#fff2db;color:#bd7a17}
+.status.failed{background:#ffebeb;color:#d04e4e}
+
+/* FORMS */
+.form-card{max-width:850px}
+.form-card h3{font-size:16px;margin-bottom:8px}
+.form-card>p{color:var(--muted);font-size:12px;margin-bottom:25px}
+.input-row{display:flex;gap:12px}
+.input-row input{flex:1}
+.input-control{
+width:100%;padding:13px;border:1px solid var(--border);
+border-radius:9px;outline:none;font-size:13px
+}
+.input-control:focus{border-color:var(--secondary)}
+.primary-btn{
+background:var(--secondary);color:white;border:0;padding:13px 19px;
+border-radius:9px;font-size:12px;font-weight:700
+}
+.primary-btn:hover{background:var(--primary)}
+.secondary-btn{
+background:white;color:var(--text);border:1px solid var(--border);
+padding:12px 17px;border-radius:9px;font-weight:600;font-size:12px
+}
+.danger-btn{background:#fff0f0;color:var(--danger);border:0;padding:10px 14px;border-radius:8px}
+.category-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.category-tab{padding:11px 17px;background:white;border:1px solid var(--border);border-radius:9px;font-size:12px;font-weight:600}
+.category-tab.active{background:var(--primary);color:white;border-color:var(--primary)}
+.result-card{margin-top:22px}
+.result-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);font-size:12px}
+.result-row span:first-child{color:var(--muted)}
+.result-row.total{font-weight:800;font-size:16px;color:var(--secondary)}
+.provider-grid{grid-template-columns:repeat(6,1fr);margin:20px 0}
+.provider{
+background:white;border:1px solid var(--border);border-radius:12px;padding:16px 8px;
+text-align:center;cursor:pointer
+}
+.provider.active{border:2px solid var(--secondary);background:#f0fbf9}
+.provider-logo{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;margin:0 auto 9px;font-weight:800;color:white}
+.provider strong{font-size:11px}
+.nominal-grid{grid-template-columns:repeat(5,1fr);margin:15px 0}
+.nominal{padding:15px 5px;background:white;border:1px solid var(--border);border-radius:9px;font-weight:700;font-size:12px}
+.nominal.active{border:2px solid var(--secondary);color:var(--secondary);background:#f0fbf9}
+.payment-methods{grid-template-columns:repeat(3,1fr);margin:18px 0}
+.method{border:1px solid var(--border);background:white;border-radius:12px;padding:18px;cursor:pointer;text-align:left}
+.method.active{border:2px solid var(--secondary);background:#f0fbf9}
+.method i{font-size:22px;color:var(--secondary);margin-bottom:12px}
+.method strong{display:block;font-size:12px}
+.method small{font-size:10px;color:var(--muted);display:block;margin-top:6px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.filter-row input,.filter-row select{padding:10px;border:1px solid var(--border);border-radius:8px;font-size:12px}
+
+/* MODAL */
+.modal-overlay{
+position:fixed;inset:0;background:#10253c88;z-index:100;
+display:none;align-items:center;justify-content:center;padding:15px
+}
+.modal-overlay.show{display:flex}
+.modal{
+width:100%;max-width:510px;background:white;border-radius:17px;
+padding:27px;max-height:90vh;overflow:auto;position:relative
+}
+.modal h2{font-size:19px;margin-bottom:9px}
+.modal-desc{color:var(--muted);font-size:12px;margin-bottom:20px}
+.modal-close{position:absolute;right:22px;top:20px;border:0;background:none;font-size:19px;color:var(--muted)}
+.modal-actions{display:flex;gap:10px;margin-top:22px}
+.modal-actions button{flex:1}
+#qrcode{display:flex;justify-content:center;margin:20px auto}
+.va-number{font-size:23px;letter-spacing:2px;font-weight:800;color:var(--primary);text-align:center;margin:18px 0}
+.spinner{
+width:17px;height:17px;border:2px solid #ffffff66;border-top-color:white;
+border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:middle
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{
+position:fixed;right:25px;top:90px;z-index:200;background:#183c4b;color:white;
+padding:15px 20px;border-radius:10px;box-shadow:var(--shadow);
+font-size:12px;transform:translateX(150%);transition:.3s
+}
+.toast.show{transform:translateX(0)}
+.empty{text-align:center;padding:45px;color:var(--muted)}
+.empty i{font-size:35px;margin-bottom:15px;color:#bdc9d4}
+.spp-check{width:17px;height:17px;accent-color:var(--secondary)}
+.theme-dark{--bg:#101c29;--white:#1c2b3b;--text:#e6edf5;--border:#344356;--muted:#a0b0c2;background:var(--bg)}
+.theme-dark .card,.theme-dark .topbar,.theme-dark .sidebar,.theme-dark .provider,.theme-dark .nominal,.theme-dark .method,.theme-dark .input-control,.theme-dark .modal,.theme-dark .category-tab{background:#1c2b3b;color:#e6edf5}
+.theme-dark td{border-color:#344356}
+.theme-dark th{border-color:#344356}
+.theme-dark .nav-link{color:#a0b0c2}
+.theme-dark .nav-link.active{background:#254c51;color:#5eead4}
+.theme-dark .field input,.theme-dark .field select{background:#1c2b3b;color:white;border-color:#344356}
+.theme-dark .secondary-btn{background:#1c2b3b;color:white}
+.mobile-menu{display:none}
+
+@media(max-width:1100px){
+.stats-grid{grid-template-columns:repeat(2,1fr)}
+.provider-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px){
+.sidebar{transform:translateX(-100%);transition:.25s}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.mobile-menu{display:block}
+.topbar{padding:0 17px}
+.content{padding:22px 16px}
+.dashboard-grid{grid-template-columns:1fr}
+.quick-grid{grid-template-columns:repeat(3,1fr);row-gap:20px}
+.provider-grid{grid-template-columns:repeat(3,1fr)}
+.nominal-grid{grid-template-columns:repeat(3,1fr)}
+.page-heading h1{font-size:19px}
+.input-row{flex-direction:column}
+}
+@media(max-width:420px){
+.stats-grid{grid-template-columns:1fr 1fr;gap:10px}
+.stat-card{padding:13px}
+.stat-card h2{font-size:16px}
+.payment-methods{grid-template-columns:1fr}
+}
+@media print{
+body *{visibility:hidden!important}
+#printReceipt,#printReceipt *{visibility:visible!important}
+#printReceipt{position:absolute;left:0;top:0;width:100%;padding:25px;background:white;color:black}
+.no-print{display:none!important}
+}
+
+/* PENYEMPURNAAN TAMPILAN & TEMA */
+.demo-credentials{margin-top:20px;padding:15px;border:1px solid #d8eeea;background:#f1faf8;border-radius:12px;color:#164e63}
+.demo-heading{font-size:12px;font-weight:800;margin-bottom:12px;display:flex;gap:8px;align-items:center}
+.demo-account{display:grid;grid-template-columns:1fr;gap:4px;padding:9px 0;border-top:1px solid #dcece8;font-size:11px}
+.demo-account span{font-weight:800;color:#0d9488;margin-bottom:2px}
+.demo-account strong{font-weight:600;color:#24485a}
+.demo-credentials>small{display:block;margin-top:8px;color:#718697;font-size:10px;line-height:1.5}
+.demo-account strong{overflow-wrap:anywhere}
+.demo-credentials{max-height:310px;overflow:auto}
+body{transition:background .2s,color .2s}
+.card,.sidebar,.topbar,.modal,.provider,.nominal,.method,.category-tab,.input-control,.secondary-btn{transition:background .2s,border-color .2s,color .2s}
+.card{box-shadow:0 4px 18px rgba(23,43,77,.045)}
+.primary-btn,.login-btn{transition:filter .2s,transform .15s}
+.primary-btn:hover,.login-btn:hover{filter:brightness(.94)}
+.primary-btn:active,.login-btn:active{transform:translateY(1px)}
+.theme-dark{--bg:#0b1220;--white:#172235;--text:#e7edf7;--muted:#a5b2c5;--border:#2c3a50;--shadow:0 8px 24px rgba(0,0,0,.18);background:#0b1220;color:#e7edf7}
+body.theme-dark .sidebar,body.theme-dark .topbar,body.theme-dark .card,body.theme-dark .modal,
+body.theme-dark .provider,body.theme-dark .nominal,body.theme-dark .method,
+body.theme-dark .category-tab,body.theme-dark .input-control,body.theme-dark .filter-row input,
+body.theme-dark .filter-row select{background:#172235!important;color:#e7edf7!important;border-color:#2c3a50!important}
+body.theme-dark .main,body.theme-dark .content{background:#0b1220}
+body.theme-dark .nav-link{color:#a5b2c5}
+body.theme-dark .nav-link:hover,body.theme-dark .nav-link.active{background:#203b46;color:#5eead4}
+body.theme-dark .top-right button,body.theme-dark .logout{color:#b8c5d6}
+body.theme-dark .quick-item{color:#e7edf7}
+body.theme-dark .quick-icon{background:#203b46;color:#5eead4}
+body.theme-dark .promo{background:linear-gradient(120deg,#173b3b,#1b3444)}
+body.theme-dark .promo h3,body.theme-dark .promo p{color:#d5f5ee}
+body.theme-dark .result-row,body.theme-dark td{border-color:#2c3a50}
+body.theme-dark .result-row span:first-child,body.theme-dark th{color:#a5b2c5}
+body.theme-dark .secondary-btn{background:#223149!important;color:#e7edf7!important;border-color:#40516a}
+body.theme-dark .danger-btn{background:#482b35;color:#ffb6bd}
+body.theme-dark .provider.active,body.theme-dark .nominal.active,body.theme-dark .method.active,
+body.theme-dark .category-tab.active{background:#174c4b!important;border-color:#2dd4bf!important;color:#d7fffa!important}
+body.theme-dark .stat-icon.teal{background:#17413f;color:#5eead4}
+body.theme-dark .stat-icon.blue{background:#20395e;color:#91baff}
+body.theme-dark .stat-icon.orange{background:#4a3828;color:#ffc17c}
+body.theme-dark .stat-icon.purple{background:#3b2d55;color:#c8a7ff}
+body.theme-dark .balance-card{background:linear-gradient(120deg,#123e54,#087e80)!important;color:#fff!important}
+body.theme-dark .balance-card small{color:#d1eeea}
+body.theme-dark .field input,body.theme-dark .field select{background:#172235;color:#e7edf7;border-color:#2c3a50}
+body.theme-dark .table-wrap{color:#e7edf7}
+body.theme-dark .status.success{background:#174334;color:#83e6b4}
+body.theme-dark .status.pending{background:#49391f;color:#ffd38a}
+body.theme-dark .status.failed{background:#4b2930;color:#ffabb2}
+body.theme-dark .modal-close{color:#b8c5d6}
+@media(max-width:520px){.login-container{padding:28px 22px}.demo-account{font-size:10px}}
+</style>
 </head>
+
 <body>
-  <div class="sidebar-overlay" id="sidebarOverlay" onclick="App.closeSidebar()"></div>
 
-  <div class="app-shell">
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
-      <div class="brand">
-        <img src="assets/images/logo.svg" alt="Logo BayarKita" />
-        <div>
-          <h1>BayarKita</h1>
-          <span>Digital Payment</span>
-        </div>
-      </div>
+<!-- LOGIN -->
+<section id="loginPage">
+<div class="login-container">
+<div class="login-logo">
+<div class="logo-icon"><i class="fa-solid fa-wallet"></i></div>
+<div><h2>BayarKita</h2><span>Digital Payment Platform</span></div>
+</div>
+<h1>Selamat Datang!</h1>
+<p>Masuk untuk mengelola pembayaran Anda.</p>
 
-      <nav class="nav-menu">
-        <button class="nav-item active" data-page="dashboard">
-          <i class="fa-solid fa-house"></i><span>Dashboard</span>
-        </button>
-        <button class="nav-item" data-page="bills">
-          <i class="fa-solid fa-file-invoice-dollar"></i><span>Bayar Tagihan</span>
-        </button>
-        <button class="nav-item" data-page="spp">
-          <i class="fa-solid fa-graduation-cap"></i><span>Biaya Kuliah / SPP</span>
-        </button>
-        <button class="nav-item" data-page="pulsa">
-          <i class="fa-solid fa-mobile-screen-button"></i><span>Isi Pulsa & Data</span>
-        </button>
-        <button class="nav-item" data-page="history">
-          <i class="fa-solid fa-clock-rotate-left"></i><span>Riwayat Transaksi</span>
-        </button>
-      </nav>
+<form id="loginForm">
+<div class="field">
+<label>Username</label>
+<input id="loginUser" placeholder="Masukkan username" required autocomplete="username">
+</div>
+<div class="field">
+<label>Password</label>
+<div class="password-wrap">
+<input type="password" id="loginPass" placeholder="Masukkan password" required autocomplete="current-password">
+<button type="button" onclick="togglePassword()"><i class="fa-regular fa-eye"></i></button>
+</div>
+</div>
+<div class="login-options">
+<label><input type="checkbox" id="rememberMe"> Ingat saya</label>
+<span>BayarKita Account</span>
+</div>
+<div id="loginError" class="login-error"></div>
+<button class="login-btn" type="submit">Masuk <i class="fa-solid fa-arrow-right"></i></button>
+</form>
 
-      <div class="sidebar-footer">
-        <strong><i class="fa-solid fa-shield-check"></i> Mode Simulasi UAS</strong>
-        Seluruh transaksi tersimpan lokal di browser menggunakan LocalStorage.
-      </div>
-    </aside>
+<div class="demo-credentials">
+<div class="demo-heading"><i class="fa-solid fa-circle-info"></i> DATA DEMO / AKUN LOGIN</div>
+<div class="demo-account">
+<span>Administrator</span>
+<strong>ID: admin</strong>
+<strong>Password: Admin12345</strong>
+</div>
+<div class="demo-account">
+<span>Mahasiswa / Pengguna</span>
+<strong>ID: ariel</strong>
+<strong>Password: Ariel12345</strong>
+</div>
+<div class="demo-account">
+<span>NIM Dummy untuk Cek Tagihan SPP</span>
+<strong>231011403077 — Ariel Fauzi Purnomo</strong>
+<strong>231011403088 — Budi Santoso</strong>
+<strong>231011403099 — Siti Rahmawati</strong>
+</div>
+<small>Seluruh akun dan data mahasiswa di atas merupakan data dummy untuk simulasi. Tidak terhubung ke sistem pembayaran atau akademik asli.</small>
+</div>
 
-    <!-- Main Area -->
-    <div class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-toggle" onclick="App.toggleSidebar()" aria-label="Buka menu">
-            <i class="fa-solid fa-bars"></i>
-          </button>
-          <div>
-            <h2 id="pageTitle">Dashboard</h2>
-            <p id="pageSubtitle">Ringkasan saldo, tagihan, dan aktivitas terbaru Anda</p>
-          </div>
-        </div>
-        <div class="topbar-right">
-          <button class="icon-action" onclick="App.toggleTheme()" title="Ganti Tema Gelap/Terang">
-            <i class="fa-solid fa-moon" id="themeIcon"></i>
-          </button>
-          <button class="icon-action" onclick="App.toast('Tidak ada notifikasi tagihan mendesak baru.', 'info')" title="Notifikasi">
-            <i class="fa-regular fa-bell"></i>
-            <span class="notif-dot"></span>
-          </button>
-          <button class="profile-pill" onclick="App.openProfileModal()">
-            <div class="avatar">AP</div>
-            <div class="profile-text">
-              <strong id="headerUserName">Andi Pratama</strong>
-              <small id="headerUserNim">NIM 231011403077</small>
-            </div>
-          </button>
-        </div>
-      </header>
+<div class="login-footer">© 2026 BayarKita. All rights reserved.</div>
+</div>
+</section>
 
-      <main class="content">
-        <!-- 1. DASHBOARD -->
-        <section class="page-section active" id="page-dashboard">
-          <div class="stat-grid">
-            <div class="stat-card primary">
-              <div class="stat-icon"><i class="fa-solid fa-wallet"></i></div>
-              <div>
-                <small>Saldo Simulasi</small>
-                <h3 id="dashSaldo">Rp5.000.000</h3>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon bg-sky"><i class="fa-solid fa-receipt"></i></div>
-              <div>
-                <small>Total Transaksi</small>
-                <h3 id="dashTxCount">0</h3>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon bg-amber"><i class="fa-solid fa-hourglass-half"></i></div>
-              <div>
-                <small>Tagihan Belum Dibayar</small>
-                <h3 id="dashUnpaid">0</h3>
-              </div>
-            </div>
-            <div class="stat-card">
-              <div class="stat-icon bg-teal"><i class="fa-solid fa-chart-line"></i></div>
-              <div>
-                <small>Total Pengeluaran</small>
-                <h3 id="dashSpending">Rp0</h3>
-              </div>
-            </div>
-          </div>
+<!-- APPLICATION -->
+<div id="app">
+<aside class="sidebar" id="sidebar">
+<div class="brand">
+<div class="logo-icon"><i class="fa-solid fa-wallet"></i></div>
+<div><h2>BayarKita</h2><p>Digital Payment Platform</p></div>
+</div>
+<div class="nav-label">MENU UTAMA</div>
+<button class="nav-link active" onclick="navigate('dashboard',this)"><i class="fa-solid fa-house"></i> Dashboard</button>
+<button class="nav-link" onclick="navigate('bills',this)"><i class="fa-solid fa-file-invoice-dollar"></i> Bayar Tagihan</button>
+<button class="nav-link" onclick="navigate('spp',this)"><i class="fa-solid fa-graduation-cap"></i> Biaya Kuliah / SPP</button>
+<button class="nav-link" onclick="navigate('topup',this)"><i class="fa-solid fa-mobile-screen"></i> Isi Pulsa & Paket Data</button>
+<button class="nav-link" onclick="navigate('history',this)"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Transaksi</button>
+<div class="nav-label">PREFERENSI</div>
+<button class="nav-link" onclick="toggleTheme()"><i class="fa-solid fa-moon"></i> Mode Gelap / Terang</button>
+<div class="sidebar-bottom">
+<div class="profile-mini">
+<div class="avatar" id="sidebarAvatar">A</div>
+<div><strong id="sidebarName">Ariel</strong><small id="sidebarRole">Administrator</small></div>
+<button class="logout" onclick="logout()" title="Keluar"><i class="fa-solid fa-right-from-bracket"></i></button>
+</div>
+</div>
+</aside>
 
-          <div class="promo-banner">
-            <div>
-              <span class="promo-tag">PROMO DESEMBER 2026</span>
-              <h3>Bebas Biaya Admin Bayar SPP & Listrik!</h3>
-              <p>Gunakan metode Virtual Account atau QRIS di BayarKita untuk pengalaman pembayaran cepat dan aman (simulasi).</p>
-            </div>
-            <button class="btn btn-light" onclick="App.navigate('spp')">
-              Bayar SPP Sekarang <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
+<main class="main">
+<header class="topbar">
+<div style="display:flex;align-items:center;gap:15px">
+<button class="mobile-menu" onclick="document.getElementById('sidebar').classList.toggle('open')" style="border:0;background:none;font-size:20px;color:var(--text)"><i class="fa-solid fa-bars"></i></button>
+<h3 id="topTitle">Dashboard</h3>
+</div>
+<div class="top-right">
+<button onclick="toggleTheme()" title="Ubah tema"><i class="fa-solid fa-moon"></i></button>
+<div class="top-user">
+<div class="avatar" id="topAvatar">A</div>
+<div><strong id="topName">Ariel</strong><small id="topRole">Administrator</small></div>
+</div>
+</div>
+</header>
 
-          <div class="quick-grid">
-            <button class="quick-btn" onclick="App.quickGoBill('PLN')">
-              <span class="quick-icon bg-amber"><i class="fa-solid fa-bolt"></i></span>
-              <span>PLN</span>
-            </button>
-            <button class="quick-btn" onclick="App.quickGoBill('PDAM')">
-              <span class="quick-icon bg-sky"><i class="fa-solid fa-droplet"></i></span>
-              <span>PDAM</span>
-            </button>
-            <button class="quick-btn" onclick="App.quickGoBill('Internet')">
-              <span class="quick-icon bg-indigo"><i class="fa-solid fa-wifi"></i></span>
-              <span>Internet</span>
-            </button>
-            <button class="quick-btn" onclick="App.navigate('spp')">
-              <span class="quick-icon bg-teal"><i class="fa-solid fa-graduation-cap"></i></span>
-              <span>SPP Kuliah</span>
-            </button>
-            <button class="quick-btn" onclick="App.navigate('pulsa')">
-              <span class="quick-icon bg-rose"><i class="fa-solid fa-mobile-screen-button"></i></span>
-              <span>Pulsa & Data</span>
-            </button>
-          </div>
+<div class="content">
 
-          <div class="dash-grid">
-            <div class="card">
-              <div class="card-header">
-                <h3><i class="fa-solid fa-chart-column text-primary"></i> Grafik Pengeluaran per Kategori</h3>
-                <span class="badge badge-info">Real-time</span>
-              </div>
-              <canvas id="spendingChart"></canvas>
-            </div>
-            <div class="card">
-              <div class="card-header">
-                <h3>Transaksi Terbaru</h3>
-                <button class="btn btn-outline btn-sm" onclick="App.navigate('history')">Semua</button>
-              </div>
-              <div class="recent-list" id="recentTxList"></div>
-            </div>
-          </div>
-        </section>
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+<div class="page-heading">
+<div><h1>Dashboard</h1><p>Selamat datang di BayarKita. Kelola pembayaran Anda dengan mudah.</p></div>
+<div class="date-label" id="currentDate"></div>
+</div>
 
-        <!-- 2. BAYAR TAGIHAN -->
-        <section class="page-section" id="page-bills">
-          <div class="card">
-            <div class="bill-cat-tabs">
-              <button class="bill-cat-btn active" data-cat="PLN" onclick="App.selectBillCategory('PLN')">
-                <i class="fa-solid fa-bolt"></i> PLN
-              </button>
-              <button class="bill-cat-btn" data-cat="PDAM" onclick="App.selectBillCategory('PDAM')">
-                <i class="fa-solid fa-droplet"></i> PDAM
-              </button>
-              <button class="bill-cat-btn" data-cat="Internet" onclick="App.selectBillCategory('Internet')">
-                <i class="fa-solid fa-wifi"></i> Internet
-              </button>
-              <button class="bill-cat-btn" data-cat="Seminar" onclick="App.selectBillCategory('Seminar')">
-                <i class="fa-solid fa-ticket"></i> Seminar / Event
-              </button>
-            </div>
+<div class="grid stats-grid">
+<div class="card balance-card">
+<small>Saldo Tersedia</small>
+<h1>Rp 5.000.000</h1>
+<button onclick="showToast('Informasi saldo berhasil diperbarui')"><i class="fa-solid fa-wallet"></i> Informasi Saldo</button>
+</div>
+<div class="card stat-card">
+<div class="stat-icon teal"><i class="fa-solid fa-receipt"></i></div>
+<div><small>Total Transaksi</small><h2 id="statTransactions">0</h2></div>
+</div>
+<div class="card stat-card">
+<div class="stat-icon orange"><i class="fa-solid fa-file-circle-exclamation"></i></div>
+<div><small>Tagihan Belum Lunas</small><h2 id="statPending">0</h2></div>
+</div>
+<div class="card stat-card">
+<div class="stat-icon purple"><i class="fa-solid fa-wallet"></i></div>
+<div><small>Total Pengeluaran</small><h2 id="statExpense">Rp 0</h2></div>
+</div>
+</div>
 
-            <label class="field-label" id="billInputLabel" for="billCustomerInput">Nomor Pelanggan PLN</label>
-            <div class="input-row">
-              <input type="text" id="billCustomerInput" class="form-control" placeholder="Masukkan nomor pelanggan..." onkeydown="if(event.key==='Enter')App.checkBill()" />
-              <button class="btn btn-primary" onclick="App.checkBill()">
-                <i class="fa-solid fa-magnifying-glass"></i> Cek Tagihan
-              </button>
-            </div>
-            <div class="chip-row">
-              <small>Contoh ID demo:</small>
-              <div id="billSampleChips" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-            </div>
+<div class="promo">
+<div><h3>Bayar Semua Kebutuhan dalam Satu Aplikasi!</h3><p>Praktis, cepat, dan mudah untuk setiap transaksi Anda.</p></div>
+<i class="fa-solid fa-bolt"></i>
+</div>
 
-            <div id="billResultBox">
-              <div class="empty-state">
-                <i class="fa-solid fa-file-invoice-dollar"></i>
-                <h4>Belum ada tagihan dicek</h4>
-                <p>Masukkan nomor pelanggan atau klik salah satu contoh ID demo di atas.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+<div class="grid dashboard-grid">
+<div class="card">
+<div class="section-title"><h3>Akses Cepat</h3></div>
+<div class="grid quick-grid">
+<button class="quick-item" onclick="navigate('bills',null,'pln')"><div class="quick-icon"><i class="fa-solid fa-bolt"></i></div><span>PLN</span></button>
+<button class="quick-item" onclick="navigate('bills',null,'pdam')"><div class="quick-icon"><i class="fa-solid fa-droplet"></i></div><span>PDAM</span></button>
+<button class="quick-item" onclick="navigate('bills',null,'internet')"><div class="quick-icon"><i class="fa-solid fa-wifi"></i></div><span>Internet</span></button>
+<button class="quick-item" onclick="navigate('spp')"><div class="quick-icon"><i class="fa-solid fa-graduation-cap"></i></div><span>SPP</span></button>
+<button class="quick-item" onclick="navigate('topup')"><div class="quick-icon"><i class="fa-solid fa-mobile-screen"></i></div><span>Pulsa</span></button>
+</div>
+</div>
+<div class="card">
+<div class="section-title"><h3>Statistik Pengeluaran</h3></div>
+<canvas id="expenseChart" height="150"></canvas>
+</div>
+</div>
 
-        <!-- 3. BIAYA KULIAH / SPP -->
-        <section class="page-section" id="page-spp">
-          <div class="card">
-            <label class="field-label" for="nimInput">Nomor Induk Mahasiswa (NIM)</label>
-            <div class="input-row">
-              <input type="text" id="nimInput" class="form-control" placeholder="Contoh: 231011403077" onkeydown="if(event.key==='Enter')App.checkSPP()" />
-              <button class="btn btn-teal" onclick="App.checkSPP()">
-                <i class="fa-solid fa-search"></i> Lihat Tagihan Semester
-              </button>
-            </div>
-            <div class="chip-row">
-              <small>NIM demo:</small>
-              <button type="button" class="chip" onclick="App.fillNimSample('231011403077')">231011403077 (Andi)</button>
-              <button type="button" class="chip" onclick="App.fillNimSample('231011403088')">231011403088 (Siti)</button>
-              <button type="button" class="chip" onclick="App.fillNimSample('231011403099')">231011403099 (Bagas)</button>
-            </div>
+<div class="card">
+<div class="section-title"><h3>Transaksi Terbaru</h3><a onclick="navigate('history')">Lihat semua <i class="fa-solid fa-arrow-right"></i></a></div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>TRANSAKSI</th><th>TANGGAL</th><th>NOMINAL</th><th>STATUS</th></tr></thead>
+<tbody id="recentTransactions"></tbody>
+</table>
+</div>
+</div>
+</section>
+    <!-- BILLS -->
+<section class="page" id="bills">
+<div class="page-heading">
+<div><h1>Bayar Tagihan</h1><p>Pilih kategori layanan dan periksa tagihan Anda.</p></div>
+</div>
 
-            <div id="sppResultBox">
-              <div class="empty-state">
-                <i class="fa-solid fa-graduation-cap"></i>
-                <h4>Cek Tagihan SPP / UKT</h4>
-                <p>Masukkan NIM mahasiswa atau klik NIM demo di atas untuk melihat daftar cicilan semester.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+<div class="category-tabs">
+<button class="category-tab active" onclick="setBillCategory('pln',this)"><i class="fa-solid fa-bolt"></i> PLN</button>
+<button class="category-tab" onclick="setBillCategory('pdam',this)"><i class="fa-solid fa-droplet"></i> PDAM</button>
+<button class="category-tab" onclick="setBillCategory('internet',this)"><i class="fa-solid fa-wifi"></i> Internet</button>
+<button class="category-tab" onclick="setBillCategory('seminar',this)"><i class="fa-solid fa-ticket"></i> Seminar/Event</button>
+</div>
 
-        <!-- 4. PULSA & PAKET DATA -->
-        <section class="page-section" id="page-pulsa">
-          <div class="telco-layout">
-            <div class="card">
-              <label class="field-label">Pilih Provider (atau otomatis dari prefix nomor)</label>
-              <div class="provider-grid" id="providerGrid"></div>
+<div class="card form-card">
+<h3 id="billTitle">Pembayaran Listrik PLN</h3>
+<p>Masukkan nomor pelanggan untuk melihat informasi tagihan.</p>
+<div class="field">
+<label id="billInputLabel">Nomor Meter / ID Pelanggan</label>
+<div class="input-row">
+<input class="input-control" id="billNumber" placeholder="Masukkan nomor pelanggan">
+<button class="primary-btn" onclick="checkBill()"><i class="fa-solid fa-magnifying-glass"></i> Cek Tagihan</button>
+</div>
+<small id="billHint" style="color:var(--muted);display:block;margin-top:8px">Masukkan 8–12 digit nomor pelanggan.</small>
+</div>
+<div id="billResult"></div>
+</div>
+</section>
 
-              <label class="field-label" for="phoneInput">Nomor Handphone</label>
-              <input type="tel" id="phoneInput" class="form-control" maxlength="13" placeholder="081234567890" />
-              <span class="input-hint" id="phoneValidationHint">Masukkan nomor HP dimulai dengan 08 (10–13 digit).</span>
+<!-- SPP -->
+<section class="page" id="spp">
+<div class="page-heading">
+<div><h1>Biaya Kuliah / SPP</h1><p>Periksa dan bayar cicilan biaya pendidikan Anda.</p></div>
+</div>
+<div class="card form-card">
+<h3>Informasi Tagihan Mahasiswa</h3>
+<p>Masukkan NIM untuk melihat daftar cicilan semester.</p>
+<div class="field">
+<label>Nomor Induk Mahasiswa (NIM)</label>
+<div class="input-row">
+<input class="input-control" id="sppNim" placeholder="Contoh: 231011403077" inputmode="numeric" maxlength="12">
+<button class="primary-btn" onclick="checkSPP()">Lihat Tagihan</button>
+</div>
+<small style="display:block;color:var(--muted);font-size:11px;margin-top:-8px;margin-bottom:18px;line-height:1.7">
+NIM dummy tersedia: <b>231011403077</b>, <b>231011403088</b>, <b>231011403099</b>.
+</small>
+</div>
+<div id="sppResult"></div>
+</div>
+</section>
 
-              <div class="telco-tabs">
-                <button type="button" class="telco-tab active" data-tab="pulsa" onclick="App.switchTelcoTab('pulsa')">
-                  <i class="fa-solid fa-mobile-screen"></i> Pulsa
-                </button>
-                <button type="button" class="telco-tab" data-tab="data" onclick="App.switchTelcoTab('data')">
-                  <i class="fa-solid fa-globe"></i> Paket Data
-                </button>
-              </div>
+<!-- TOPUP -->
+<section class="page" id="topup">
+<div class="page-heading">
+<div><h1>Isi Pulsa & Paket Data</h1><p>Pilih provider dan produk yang ingin Anda beli.</p></div>
+</div>
+<div class="card form-card">
+<h3>Pilih Provider</h3>
+<p>Pilih operator seluler tujuan pengisian.</p>
 
-              <div class="product-grid" id="telcoProductGrid"></div>
-            </div>
+<div class="grid provider-grid" id="providerGrid">
+<div class="provider" onclick="selectProvider('Telkomsel',this)">
+<div class="provider-logo" style="background:#df2929">T</div><strong>Telkomsel</strong>
+</div>
+<div class="provider" onclick="selectProvider('XL',this)">
+<div class="provider-logo" style="background:#2875d0">XL</div><strong>XL Axiata</strong>
+</div>
+<div class="provider" onclick="selectProvider('Indosat',this)">
+<div class="provider-logo" style="background:#e9bb25">IM</div><strong>Indosat</strong>
+</div>
+<div class="provider" onclick="selectProvider('Tri',this)">
+<div class="provider-logo" style="background:#333">3</div><strong>Tri</strong>
+</div>
+<div class="provider" onclick="selectProvider('Smartfren',this)">
+<div class="provider-logo" style="background:#c92942">SF</div><strong>Smartfren</strong>
+</div>
+<div class="provider" onclick="selectProvider('Axis',this)">
+<div class="provider-logo" style="background:#7834bd">AX</div><strong>Axis</strong>
+</div>
+</div>
 
-            <div class="card preview-card">
-              <div class="card-header">
-                <h3>Preview Pembelian</h3>
-                <span class="badge badge-info">Simulasi</span>
-              </div>
-              <div class="detail-rows">
-                <div><span>Provider</span><strong id="prevProvider">Telkomsel</strong></div>
-                <div><span>Nomor Tujuan</span><strong id="prevPhone">-</strong></div>
-                <div><span>Produk</span><strong id="prevProduct">Pulsa Rp25.000</strong></div>
-                <div class="total-row"><span>Total Harga</span><strong id="prevPrice">Rp26.500</strong></div>
-              </div>
-              <button type="button" class="btn btn-primary btn-lg" id="btnBuyTelco" style="width:100%;margin-top:14px;" disabled onclick="App.buyTelco()">
-                <i class="fa-solid fa-bolt"></i> Lanjut ke Pembayaran
-              </button>
-            </div>
-          </div>
-        </section>
+<div class="field">
+<label>Nomor Handphone</label>
+<input class="input-control" id="phoneNumber" placeholder="08xxxxxxxxxx" maxlength="13" oninput="detectProvider()">
+<small id="phoneInfo" style="color:var(--muted);display:block;margin-top:7px"></small>
+</div>
 
-        <!-- 5. RIWAYAT TRANSAKSI -->
-        <section class="page-section" id="page-history">
-          <div class="card">
-            <div class="filter-bar">
-              <input type="text" id="historySearch" class="form-control" placeholder="Cari nomor transaksi, layanan, metode..." />
-              <select id="historyCategory" class="form-control">
-                <option value="all">Semua Kategori</option>
-                <option value="PLN">PLN</option>
-                <option value="PDAM">PDAM</option>
-                <option value="Internet">Internet</option>
-                <option value="Seminar">Seminar/Event</option>
-                <option value="SPP">SPP</option>
-                <option value="Pulsa">Pulsa</option>
-                <option value="Paket Data">Paket Data</option>
-              </select>
-              <input type="date" id="historyDate" class="form-control" />
-              <button class="btn btn-danger" onclick="App.confirmClearHistory()">
-                <i class="fa-solid fa-trash"></i> Hapus Semua
-              </button>
-            </div>
+<div class="field">
+<label>Jenis Produk</label>
+<select class="input-control" id="productType" onchange="renderProducts()">
+<option value="pulsa">Pulsa Reguler</option>
+<option value="data">Paket Data</option>
+</select>
+</div>
 
-            <div class="table-wrap">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>No. Transaksi</th>
-                    <th>Tanggal</th>
-                    <th>Jenis</th>
-                    <th>Nama Layanan</th>
-                    <th>Nominal</th>
-                    <th>Metode</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="historyTableBody"></tbody>
-              </table>
-            </div>
-            <div class="empty-state" id="historyEmpty" style="display:none;">
-              <i class="fa-regular fa-folder-open"></i>
-              <h4>Tidak ada riwayat transaksi</h4>
-              <p>Coba ubah filter pencarian atau lakukan transaksi simulasi terlebih dahulu.</p>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
-  </div>
+<label style="font-weight:600">Pilih Nominal / Paket</label>
+<div class="grid nominal-grid" id="nominalGrid"></div>
 
-  <!-- Payment Modal -->
-  <div class="modal" id="paymentModal">
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <h3><i class="fa-solid fa-credit-card text-primary"></i> Pembayaran BayarKita</h3>
-        <button class="modal-close" onclick="Payment.close()" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body" id="paymentModalBody"></div>
-    </div>
-  </div>
+<div class="field">
+<label>Nominal Kustom (Opsional)</label>
+<input class="input-control" id="customAmount" type="number" placeholder="Masukkan nominal pulsa" min="10000" step="5000" oninput="clearNominal()">
+</div>
+<div id="topupPreview" style="margin-top:20px"></div>
+</div>
+</section>
 
-  <!-- Generic Modal (Profile / Detail / Confirm) -->
-  <div class="modal" id="genericModal">
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <h3 id="genericModalTitle">Informasi</h3>
-        <button class="modal-close" onclick="App.closeGenericModal()" aria-label="Tutup">&times;</button>
-      </div>
-      <div class="modal-body" id="genericModalBody"></div>
-    </div>
-  </div>
+<!-- HISTORY -->
+<section class="page" id="history">
+<div class="page-heading">
+<div><h1>Riwayat Transaksi</h1><p>Kelola dan lihat seluruh transaksi pembayaran Anda.</p></div>
+<button class="danger-btn" onclick="clearHistory()"><i class="fa-solid fa-trash"></i> Hapus Riwayat</button>
+</div>
+<div class="card">
+<div class="filter-row">
+<input id="historySearch" placeholder="Cari nomor transaksi / layanan..." oninput="renderHistory()">
+<select id="historyFilter" onchange="renderHistory()">
+<option value="all">Semua Kategori</option>
+<option value="PLN">PLN</option>
+<option value="PDAM">PDAM</option>
+<option value="Internet">Internet</option>
+<option value="Seminar">Seminar</option>
+<option value="SPP">SPP</option>
+<option value="Pulsa">Pulsa</option>
+<option value="Paket Data">Paket Data</option>
+</select>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>ID TRANSAKSI</th><th>TANGGAL</th><th>LAYANAN</th><th>PELANGGAN</th>
+<th>NOMINAL</th><th>METODE</th><th>STATUS</th><th>AKSI</th>
+</tr>
+</thead>
+<tbody id="historyBody"></tbody>
+</table>
+</div>
+<div id="historyEmpty"></div>
+</div>
+</section>
 
-  <!-- Toast Container -->
-  <div class="toast-container" id="toastContainer"></div>
+</div>
+</main>
+</div>
 
-  <script src="js/data.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/payment.js"></script>
-  <script src="js/app.js"></script>
+<!-- TOAST DAN MODAL -->
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+<div class="modal" id="modalContent">
+<button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+<div id="modalBody"></div>
+</div>
+</div>
+
+<div id="printReceipt"></div>
+
+<script>
+// ======================================
+// DATA AKUN LOGIN
+// ======================================
+
+const accounts=[
+{username:"admin",password:"Admin12345",name:"Administrator",role:"Administrator"},
+{username:"ariel",password:"Ariel12345",name:"Ariel Fauzi Purnomo",role:"Pengguna"}
+];
+
+// ======================================
+// DATA DUMMY TAGIHAN
+// ======================================
+
+const billData={
+pln:{
+"123456789012":{name:"Budi Santoso",address:"Jl. Merdeka No. 12, Jakarta",period:"Desember 2026",amount:245000,penalty:0,due:"25 Desember 2026"},
+"123456789013":{name:"Siti Rahmawati",address:"Jl. Mawar No. 8, Depok",period:"Desember 2026",amount:350000,penalty:15000,due:"20 Desember 2026"},
+"123456789014":{name:"Andi Pratama",address:"Jl. Melati No. 21, Tangerang",period:"Desember 2026",amount:185000,penalty:0,due:"28 Desember 2026"},
+"123456789015":{name:"Dewi Lestari",address:"Jl. Kenanga No. 5, Bogor",period:"Desember 2026",amount:420000,penalty:20000,due:"19 Desember 2026"},
+"123456789016":{name:"Rizky Firmansyah",address:"Jl. Sudirman No. 7, Bekasi",period:"Desember 2026",amount:275000,penalty:0,due:"27 Desember 2026"}
+},
+pdam:{
+"876543210001":{name:"Agus Setiawan",address:"Jl. Anggrek No. 4, Depok",period:"Desember 2026",amount:85000,penalty:0,due:"25 Desember 2026"},
+"876543210002":{name:"Maya Putri",address:"Jl. Cempaka No. 9, Bogor",period:"Desember 2026",amount:120000,penalty:5000,due:"21 Desember 2026"},
+"876543210003":{name:"Fajar Nugraha",address:"Jl. Dahlia No. 11, Tangerang",period:"Desember 2026",amount:95000,penalty:0,due:"28 Desember 2026"}
+},
+internet:{
+"555666777888":{name:"Hendra Wijaya",address:"Jl. Pahlawan No. 10, Jakarta",period:"Desember 2026",amount:350000,penalty:0,due:"25 Desember 2026"},
+"555666777889":{name:"Nina Amelia",address:"Jl. Veteran No. 4, Depok",period:"Desember 2026",amount:425000,penalty:15000,due:"20 Desember 2026"},
+"555666777890":{name:"Dimas Saputra",address:"Jl. Raya No. 2, Bogor",period:"Desember 2026",amount:275000,penalty:0,due:"28 Desember 2026"}
+},
+seminar:{
+"SEMINAR2026":{name:"Ariel Fauzi Purnomo",address:"Universitas Pamulang",period:"Seminar Nasional 2026",amount:150000,penalty:0,due:"30 Desember 2026"},
+"EVENT202601":{name:"Budi Santoso",address:"Universitas Pamulang",period:"Workshop Teknologi",amount:200000,penalty:0,due:"29 Desember 2026"},
+"WEBINAR2026":{name:"Siti Rahmawati",address:"Universitas Pamulang",period:"Webinar Digital",amount:100000,penalty:0,due:"30 Desember 2026"}
+}
+};
+
+// ======================================
+// DATA DUMMY MAHASISWA DAN SPP
+// ======================================
+
+const sppData={
+"231011403077":{
+name:"Ariel Fauzi Purnomo",
+nim:"231011403077",
+semester:"Semester 5",
+items:[
+{id:"986248962486438",desc:"SPP Semester Ganjil 2025/2026 - Cicilan 1",amount:1500000,status:"unpaid"},
+{id:"986248962486439",desc:"SPP Semester Ganjil 2025/2026 - Cicilan 2",amount:1500000,status:"unpaid"},
+{id:"986248962486440",desc:"SPP Semester Ganjil 2025/2026 - Cicilan 3",amount:1500000,status:"paid"},
+{id:"986248962486441",desc:"Biaya UTS Semester 5",amount:350000,status:"unpaid"},
+{id:"986248962486442",desc:"Biaya UAS Semester 5",amount:350000,status:"unpaid"},
+{id:"986248962486443",desc:"Biaya Praktikum Semester 5",amount:250000,status:"unpaid"},
+{id:"986248962486444",desc:"Biaya Administrasi Akademik",amount:150000,status:"paid"},
+{id:"986248962486445",desc:"Biaya Pengembangan Pendidikan",amount:500000,status:"unpaid"}
+]},
+"231011403088":{
+name:"Budi Santoso",
+nim:"231011403088",
+semester:"Semester 5",
+items:[
+{id:"986248962486500",desc:"SPP Semester 5 - Cicilan 1",amount:1500000,status:"unpaid"},
+{id:"986248962486501",desc:"SPP Semester 5 - Cicilan 2",amount:1500000,status:"paid"},
+{id:"986248962486502",desc:"SPP Semester 5 - Cicilan 3",amount:1500000,status:"unpaid"},
+{id:"986248962486503",desc:"Biaya UTS Semester 5",amount:350000,status:"unpaid"},
+{id:"986248962486504",desc:"Biaya UAS Semester 5",amount:350000,status:"unpaid"},
+{id:"986248962486505",desc:"Biaya Praktikum",amount:250000,status:"unpaid"}
+]},
+"231011403099":{
+name:"Siti Rahmawati",
+nim:"231011403099",
+semester:"Semester 5",
+items:[
+{id:"986248962486600",desc:"SPP Semester 5 - Cicilan 1",amount:1500000,status:"paid"},
+{id:"986248962486601",desc:"SPP Semester 5 - Cicilan 2",amount:1500000,status:"unpaid"},
+{id:"986248962486602",desc:"SPP Semester 5 - Cicilan 3",amount:1500000,status:"unpaid"},
+{id:"986248962486603",desc:"Biaya UTS Semester 5",amount:350000,status:"unpaid"},
+{id:"986248962486604",desc:"Biaya UAS Semester 5",amount:350000,status:"unpaid"},
+{id:"986248962486605",desc:"Biaya Praktikum",amount:250000,status:"paid"}
+]}
+};
+
+// ======================================
+// DATA PRODUK PULSA DAN PAKET DATA
+// ======================================
+
+const products={
+pulsa:[
+{label:"Rp10.000",amount:10000,price:12000},
+{label:"Rp25.000",amount:25000,price:27000},
+{label:"Rp50.000",amount:50000,price:52000},
+{label:"Rp100.000",amount:100000,price:102000},
+{label:"Rp200.000",amount:200000,price:202000}
+],
+data:[
+{label:"5 GB / 7 Hari",amount:5,price:25000},
+{label:"10 GB / 30 Hari",amount:10,price:50000},
+{label:"15 GB / 30 Hari",amount:15,price:65000},
+{label:"25 GB / 30 Hari",amount:25,price:90000},
+{label:"50 GB / 30 Hari",amount:50,price:150000}
+]
+};
+
+// ======================================
+// STATE DAN PENYIMPANAN DATA
+// ======================================
+
+let currentUser=null;
+let currentBillCategory="pln";
+let currentBill=null;
+let currentProvider="";
+let selectedProduct=null;
+let currentSPP=null;
+let selectedSPP=[];
+let selectedMethod="";
+let pendingTransaction=null;
+let qrcodeTimer=null;
+let chartInstance=null;
+let paymentProcessing=false;
+
+function readStoredJSON(key,fallback){
+try{
+const raw=localStorage.getItem(key);
+return raw ? JSON.parse(raw) : fallback;
+}catch(error){
+console.warn("Data penyimpanan tidak dapat dibaca:",key,error);
+return fallback;
+}
+}
+
+function writeStoredJSON(key,value){
+try{
+localStorage.setItem(key,JSON.stringify(value));
+}catch(error){
+console.warn("Data tidak dapat disimpan:",key,error);
+}
+}
+
+let transactions=readStoredJSON("bayarkita_transactions",[]);
+let paidBills=readStoredJSON("bayarkita_paidBills",[]);
+
+if(!Array.isArray(transactions))transactions=[];
+if(!Array.isArray(paidBills))paidBills=[];
+
+const rupiah=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
+
+const saveData=()=>{
+writeStoredJSON("bayarkita_transactions",transactions);
+writeStoredJSON("bayarkita_paidBills",paidBills);
+};
+
+// ======================================
+// LOGIN - SUDAH DIPERBAIKI
+// ======================================
+
+function togglePassword(){
+const p=document.getElementById("loginPass");
+p.type=p.type==="password"?"text":"password";
+}
+
+function handleLogin(event){
+if(event)event.preventDefault();
+
+const usernameInput=document.getElementById("loginUser");
+const passwordInput=document.getElementById("loginPass");
+const errorBox=document.getElementById("loginError");
+
+const username=(usernameInput?.value||"").trim().toLowerCase();
+const password=passwordInput?.value||"";
+
+const account=accounts.find(item=>
+item.username.toLowerCase()===username &&
+item.password===password
+);
+
+if(!account){
+if(errorBox)errorBox.textContent="ID atau password tidak sesuai. Periksa kembali akun demo.";
+passwordInput?.focus();
+return false;
+}
+
+currentUser=account;
+
+try{
+sessionStorage.setItem("bayarkita_user",JSON.stringify(account));
+}catch(error){
+console.warn("Sesi tidak dapat disimpan",error);
+}
+
+if(errorBox)errorBox.textContent="";
+enterApp();
+return false;
+}
+
+function enterApp(){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("app").style.display="block";
+
+document.getElementById("sidebarName").textContent=currentUser.name;
+document.getElementById("topName").textContent=currentUser.name;
+document.getElementById("sidebarRole").textContent=currentUser.role;
+document.getElementById("topRole").textContent=currentUser.role;
+document.getElementById("sidebarAvatar").textContent=currentUser.name[0];
+document.getElementById("topAvatar").textContent=currentUser.name[0];
+
+document.getElementById("currentDate").textContent=
+new Date().toLocaleDateString("id-ID",{
+weekday:"long",day:"numeric",month:"long",year:"numeric"
+});
+
+try{refreshDashboard();}
+catch(error){console.error("Dashboard gagal dimuat:",error);}
+
+try{renderHistory();}
+catch(error){console.error("Riwayat gagal dimuat:",error);}
+
+try{renderProducts();}
+catch(error){console.error("Produk gagal dimuat:",error);}
+}
+
+// ======================================
+// LOGOUT DENGAN KONFIRMASI
+// ======================================
+
+function logout(){
+openModal(`
+<h2>Keluar dari BayarKita?</h2>
+<p class="modal-desc">Apakah Anda yakin ingin mengakhiri sesi dan kembali ke halaman login?</p>
+<div class="modal-actions">
+<button class="secondary-btn" onclick="closeModal()">Batal</button>
+<button class="primary-btn" onclick="confirmLogout()">Ya, Logout</button>
+</div>
+`);
+}
+
+function confirmLogout(){
+try{
+sessionStorage.removeItem("bayarkita_user");
+}catch(error){
+console.warn(error);
+}
+
+currentUser=null;
+pendingTransaction=null;
+paymentProcessing=false;
+closeModal();
+
+document.getElementById("app").style.display="none";
+document.getElementById("loginPage").style.display="flex";
+document.getElementById("loginForm").reset();
+document.getElementById("loginError").textContent="";
+
+showToast("Anda berhasil logout.");
+}
+
+// ======================================
+// NAVIGASI HALAMAN
+// ======================================
+
+const pageTitles={
+dashboard:"Dashboard",
+bills:"Bayar Tagihan",
+spp:"Biaya Kuliah / SPP",
+topup:"Isi Pulsa & Paket Data",
+history:"Riwayat Transaksi"
+};
+
+function navigate(page,element,category){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(page).classList.add("active");
+
+document.querySelectorAll(".nav-link").forEach(n=>n.classList.remove("active"));
+
+if(element)element.classList.add("active");
+else{
+const links=document.querySelectorAll(".nav-link");
+const index=Object.keys(pageTitles).indexOf(page);
+if(index>=0&&links[index])links[index].classList.add("active");
+}
+
+document.getElementById("topTitle").textContent=pageTitles[page];
+document.getElementById("sidebar").classList.remove("open");
+
+if(page==="history")renderHistory();
+if(page==="dashboard")refreshDashboard();
+
+if(page==="bills"&&category){
+const buttons=document.querySelectorAll(".category-tab");
+setBillCategory(category,buttons[["pln","pdam","internet","seminar"].indexOf(category)]);
+}
+}
+
+function toggleTheme(){
+const dark=document.body.classList.toggle("theme-dark");
+
+try{
+localStorage.setItem("bayarkita_theme",dark?"dark":"light");
+}catch(error){
+console.warn(error);
+}
+
+document.querySelectorAll('[title="Ubah tema"] i').forEach(icon=>{
+icon.className=dark?"fa-solid fa-sun":"fa-solid fa-moon";
+});
+}
+
+// ======================================
+// NOTIFIKASI DAN MODAL
+// ======================================
+
+function showToast(message){
+const t=document.getElementById("toast");
+t.textContent=message;
+t.classList.add("show");
+setTimeout(()=>t.classList.remove("show"),3000);
+}
+
+function closeModal(){
+document.getElementById("modalOverlay").classList.remove("show");
+if(qrcodeTimer)clearInterval(qrcodeTimer);
+}
+
+function openModal(html){
+document.getElementById("modalBody").innerHTML=html;
+document.getElementById("modalOverlay").classList.add("show");
+}
+
+// ======================================
+// PEMBAYARAN TAGIHAN
+// ======================================
+
+function setBillCategory(category,button){
+currentBillCategory=category;
+
+document.querySelectorAll(".category-tab").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+
+const titles={
+pln:"Pembayaran Listrik PLN",
+pdam:"Pembayaran Air PDAM",
+internet:"Pembayaran Internet",
+seminar:"Pembayaran Seminar / Event"
+};
+
+const labels={
+pln:"Nomor Meter / ID Pelanggan",
+pdam:"Nomor Pelanggan PDAM",
+internet:"Nomor Pelanggan Internet",
+seminar:"Nomor Referensi"
+};
+
+document.getElementById("billTitle").textContent=titles[category];
+document.getElementById("billInputLabel").textContent=labels[category];
+document.getElementById("billNumber").value="";
+document.getElementById("billResult").innerHTML="";
+
+document.getElementById("billHint").textContent=
+category==="seminar"
+?"Masukkan kode referensi seminar."
+:"Masukkan 8–12 digit nomor pelanggan.";
+}
+
+function checkBill(){
+const number=document.getElementById("billNumber").value.trim();
+const category=currentBillCategory;
+
+if(category==="seminar"?number.length<8:!/^\d{8,12}$/.test(number)){
+showToast("Periksa kembali format nomor pelanggan.");
+return;
+}
+
+const result=document.getElementById("billResult");
+
+result.innerHTML='<div style="padding:20px;text-align:center;color:var(--secondary)"><span class="spinner" style="border-color:#0d948855;border-top-color:#0d9488"></span><p style="margin-top:10px">Memeriksa tagihan...</p></div>';
+
+setTimeout(()=>{
+const data=billData[category][number];
+
+if(!data){
+result.innerHTML='<div class="card result-card"><div class="empty"><i class="fa-solid fa-circle-exclamation"></i><p>Data pelanggan tidak ditemukan.</p></div></div>';
+return;
+}
+
+const alreadyPaid=paidBills.includes(category+number);
+
+currentBill={
+...data,
+number,
+category,
+total:data.amount+data.penalty
+};
+
+if(alreadyPaid){
+result.innerHTML='<div class="card result-card"><span class="status success">LUNAS</span><h3 style="margin-top:15px">Tagihan sudah dibayar</h3><p style="color:var(--muted);margin-top:8px">Tidak ada tagihan yang perlu dibayarkan.</p></div>';
+return;
+}
+
+result.innerHTML=`
+<div class="card result-card">
+<div class="section-title"><h3>Informasi Tagihan</h3><span class="status pending">Belum Lunas</span></div>
+<div class="result-row"><span>Nama Pelanggan</span><strong>${data.name}</strong></div>
+<div class="result-row"><span>Nomor Pelanggan</span><strong>${number}</strong></div>
+<div class="result-row"><span>Alamat</span><strong>${data.address}</strong></div>
+<div class="result-row"><span>Periode</span><strong>${data.period}</strong></div>
+<div class="result-row"><span>Tagihan Pokok</span><strong>${rupiah(data.amount)}</strong></div>
+<div class="result-row"><span>Denda</span><strong>${rupiah(data.penalty)}</strong></div>
+<div class="result-row"><span>Jatuh Tempo</span><strong>${data.due}</strong></div>
+<div class="result-row total"><span>Total Pembayaran</span><strong>${rupiah(data.amount+data.penalty)}</strong></div>
+<button class="primary-btn" style="width:100%;margin-top:20px" onclick="startPayment('bill')">Lanjutkan Pembayaran <i class="fa-solid fa-arrow-right"></i></button>
+</div>`;
+},1000);
+}
+    // ======================================
+// PEMBAYARAN SPP
+// ======================================
+
+function checkSPP(){
+const nim=document.getElementById("sppNim").value.trim();
+const result=document.getElementById("sppResult");
+
+if(!/^\d{12}$/.test(nim)){
+showToast("NIM harus terdiri dari 12 digit angka.");
+return;
+}
+
+result.innerHTML='<p style="padding:20px;color:var(--secondary)">Memeriksa data mahasiswa...</p>';
+
+setTimeout(()=>{
+const student=sppData[nim];
+
+if(!student){
+result.innerHTML='<div class="empty"><i class="fa-solid fa-user-slash"></i><p>Data mahasiswa tidak ditemukan.</p></div>';
+return;
+}
+
+currentSPP=student;
+selectedSPP=[];
+renderSPP();
+},800);
+}
+
+function renderSPP(){
+const s=currentSPP;
+const unpaid=s.items.filter(i=>i.status==="unpaid");
+
+document.getElementById("sppResult").innerHTML=`
+<div style="margin-top:25px">
+<div class="card" style="margin-bottom:20px;background:#f0fbf9">
+<div class="result-row"><span>Nama Mahasiswa</span><strong>${s.name}</strong></div>
+<div class="result-row"><span>NIM</span><strong>${s.nim}</strong></div>
+<div class="result-row"><span>Semester</span><strong>${s.semester}</strong></div>
+<div class="result-row"><span>Tagihan Belum Lunas</span><strong>${unpaid.length} tagihan</strong></div>
+</div>
+
+<div class="section-title">
+<h3>Daftar Tagihan Semester</h3>
+<span style="font-size:11px;color:var(--muted)">Pilih tagihan yang ingin dibayar</span>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>PILIH</th><th>NO. TAGIHAN</th><th>DESKRIPSI</th><th>JUMLAH</th><th>STATUS</th></tr>
+</thead>
+<tbody>
+${s.items.map((item,i)=>`
+<tr>
+<td><input class="spp-check" type="checkbox" ${item.status==="paid"?"disabled":""} onchange="toggleSPP(${i},this.checked)"></td>
+<td>${item.id}</td>
+<td>${item.desc}</td>
+<td>${rupiah(item.amount)}</td>
+<td><span class="status ${item.status==="paid"?"success":"pending"}">${item.status==="paid"?"Lunas":"Belum Lunas"}</span></td>
+</tr>`).join("")}
+</tbody>
+</table>
+</div>
+
+<div class="card" style="margin-top:20px">
+<div class="result-row"><span>Jumlah Tagihan Dipilih</span><strong id="sppCount">0</strong></div>
+<div class="result-row total"><span>Total Pembayaran</span><strong id="sppTotal">Rp 0</strong></div>
+<button class="primary-btn" style="width:100%;margin-top:15px" onclick="paySPP()">Lanjutkan Pembayaran</button>
+</div>
+</div>`;
+}
+
+function toggleSPP(index,checked){
+const item=currentSPP.items[index];
+
+if(checked){
+if(!selectedSPP.includes(index))selectedSPP.push(index);
+}else{
+selectedSPP=selectedSPP.filter(i=>i!==index);
+}
+
+const total=selectedSPP.reduce((sum,i)=>sum+currentSPP.items[i].amount,0);
+
+document.getElementById("sppCount").textContent=selectedSPP.length+" tagihan";
+document.getElementById("sppTotal").textContent=rupiah(total);
+}
+
+function paySPP(){
+if(!selectedSPP.length){
+showToast("Pilih minimal satu tagihan.");
+return;
+}
+
+const items=selectedSPP.map(i=>currentSPP.items[i]);
+
+pendingTransaction={
+category:"SPP",
+service:"Pembayaran SPP",
+customer:currentSPP.name+" ("+currentSPP.nim+")",
+number:items.map(i=>i.id).join(", "),
+amount:items.reduce((s,i)=>s+i.amount,0),
+sppIndexes:[...selectedSPP],
+sppNim:currentSPP.nim
+};
+
+choosePayment();
+}
+
+// ======================================
+// ISI PULSA DAN PAKET DATA
+// ======================================
+
+function selectProvider(provider,element){
+currentProvider=provider;
+
+document.querySelectorAll(".provider").forEach(p=>p.classList.remove("active"));
+element.classList.add("active");
+
+document.getElementById("phoneInfo").textContent="Provider dipilih: "+provider;
+
+selectedProduct=null;
+renderProducts();
+}
+
+function detectProvider(){
+const phone=document.getElementById("phoneNumber").value;
+
+const prefixes={
+Telkomsel:["0811","0812","0813","0821","0822","0852","0853","0823","0851"],
+Indosat:["0814","0815","0816","0855","0856","0857","0858"],
+XL:["0817","0818","0819","0859","0877","0878"],
+Tri:["0895","0896","0897","0898","0899"],
+Smartfren:["0881","0882","0883","0884","0885","0886","0887","0888","0889"],
+Axis:["0831","0832","0833","0838"]
+};
+
+const found=Object.keys(prefixes).find(p=>prefixes[p].some(pre=>phone.startsWith(pre)));
+
+if(found){
+document.getElementById("phoneInfo").textContent="Provider terdeteksi: "+found;
+
+if(currentProvider!==found){
+currentProvider=found;
+
+document.querySelectorAll(".provider").forEach(el=>{
+el.classList.toggle("active",el.textContent.includes(found));
+});
+}
+}else{
+document.getElementById("phoneInfo").textContent="";
+}
+}
+
+function renderProducts(){
+const type=document.getElementById("productType").value;
+const grid=document.getElementById("nominalGrid");
+
+grid.innerHTML=products[type].map((p,i)=>`
+<button class="nominal ${selectedProduct===i?"active":""}" onclick="selectProduct(${i},this)">
+${p.label}<br>
+<small style="color:var(--muted);font-size:10px">${rupiah(p.price)}</small>
+</button>`).join("");
+}
+
+function selectProduct(index,element){
+selectedProduct=index;
+document.getElementById("customAmount").value="";
+
+document.querySelectorAll(".nominal").forEach(n=>n.classList.remove("active"));
+element.classList.add("active");
+
+showTopupPreview();
+}
+
+function clearNominal(){
+selectedProduct=null;
+
+document.querySelectorAll(".nominal").forEach(n=>n.classList.remove("active"));
+
+showTopupPreview();
+}
+
+function showTopupPreview(){
+const type=document.getElementById("productType").value;
+const custom=Number(document.getElementById("customAmount").value);
+
+let product=selectedProduct!==null?products[type][selectedProduct]:null;
+
+if(custom>=10000){
+product={label:rupiah(custom),amount:custom,price:custom+2000};
+}
+
+if(!product){
+document.getElementById("topupPreview").innerHTML="";
+return;
+}
+
+const phone=document.getElementById("phoneNumber").value.trim();
+
+document.getElementById("topupPreview").innerHTML=`
+<div class="card">
+<div class="section-title"><h3>Ringkasan Pembelian</h3></div>
+<div class="result-row"><span>Provider</span><strong>${currentProvider||"Belum dipilih"}</strong></div>
+<div class="result-row"><span>Nomor Tujuan</span><strong>${phone||"-"}</strong></div>
+<div class="result-row"><span>Produk</span><strong>${product.label}</strong></div>
+<div class="result-row total"><span>Total Harga</span><strong>${rupiah(product.price)}</strong></div>
+<button class="primary-btn" style="width:100%;margin-top:15px" onclick="startPayment('topup')">Lanjutkan Pembelian</button>
+</div>`;
+}
+
+// ======================================
+// MEMULAI TRANSAKSI
+// ======================================
+
+function startPayment(type){
+
+if(type==="bill"){
+
+if(!currentBill){
+showToast("Silakan cek tagihan terlebih dahulu.");
+return;
+}
+
+pendingTransaction={
+category:currentBill.category==="pln"?"PLN":currentBill.category==="pdam"?"PDAM":currentBill.category==="internet"?"Internet":"Seminar",
+service:"Pembayaran "+currentBill.category.toUpperCase(),
+customer:currentBill.name,
+number:currentBill.number,
+amount:currentBill.total,
+billKey:currentBill.category+currentBill.number
+};
+
+}else{
+
+const phone=document.getElementById("phoneNumber").value.trim();
+
+if(!currentProvider){
+showToast("Pilih provider terlebih dahulu.");
+return;
+}
+
+if(!/^08\d{8,11}$/.test(phone)){
+showToast("Nomor HP harus 10–13 digit dan dimulai 08.");
+return;
+}
+
+const type=document.getElementById("productType").value;
+const custom=Number(document.getElementById("customAmount").value);
+
+let product=selectedProduct!==null?products[type][selectedProduct]:null;
+
+if(custom>=10000){
+product={label:rupiah(custom),amount:custom,price:custom+2000};
+}
+
+if(!product){
+showToast("Pilih nominal atau paket terlebih dahulu.");
+return;
+}
+
+pendingTransaction={
+category:type==="pulsa"?"Pulsa":"Paket Data",
+service:type==="pulsa"?"Isi Pulsa":"Pembelian Paket Data",
+customer:phone,
+number:phone,
+provider:currentProvider,
+product:product.label,
+amount:product.price
+};
+}
+
+choosePayment();
+}
+
+// ======================================
+// METODE PEMBAYARAN
+// ======================================
+
+function choosePayment(){
+selectedMethod="";
+
+openModal(`
+<h2>Metode Pembayaran</h2>
+<p class="modal-desc">Pilih metode pembayaran yang ingin digunakan.</p>
+
+<div class="grid payment-methods">
+<button class="method" onclick="selectMethod('Virtual Account',this)">
+<i class="fa-solid fa-building-columns"></i>
+<strong>Virtual Account</strong>
+<small>BCA, BNI, Mandiri, BRI</small>
+</button>
+
+<button class="method" onclick="selectMethod('QRIS',this)">
+<i class="fa-solid fa-qrcode"></i>
+<strong>QRIS</strong>
+<small>Pembayaran melalui QR Code</small>
+</button>
+
+<button class="method" onclick="selectMethod('Teller/Kasir',this)">
+<i class="fa-solid fa-store"></i>
+<strong>Teller / Kasir</strong>
+<small>Bayar melalui loket pembayaran</small>
+</button>
+</div>
+
+<div class="card">
+<div class="result-row"><span>Transaksi</span><strong>${pendingTransaction.service}</strong></div>
+<div class="result-row"><span>Pelanggan</span><strong>${pendingTransaction.customer}</strong></div>
+<div class="result-row total"><span>Total</span><strong>${rupiah(pendingTransaction.amount)}</strong></div>
+</div>
+
+<button class="primary-btn" style="width:100%;margin-top:20px" onclick="confirmMethod()">Lanjutkan</button>
+`);
+}
+
+function selectMethod(method,element){
+selectedMethod=method;
+
+document.querySelectorAll(".method").forEach(m=>m.classList.remove("active"));
+element.classList.add("active");
+}
+
+function confirmMethod(){
+
+if(!selectedMethod){
+showToast("Pilih metode pembayaran.");
+return;
+}
+
+if(selectedMethod==="Virtual Account"){
+
+const banks=["BCA","BNI","Mandiri","BRI"];
+const bank=banks[Math.floor(Math.random()*banks.length)];
+const va="880"+Math.floor(100000000000+Math.random()*899999999999);
+
+openModal(`
+<h2>Virtual Account ${bank}</h2>
+<p class="modal-desc">Gunakan nomor berikut untuk menyelesaikan pembayaran.</p>
+
+<div class="card" style="text-align:center">
+<small>Nomor Virtual Account</small>
+<div class="va-number">${va}</div>
+
+<button class="secondary-btn" onclick="copyText('${va}')">
+<i class="fa-regular fa-copy"></i> Salin Nomor
+</button>
+
+<div class="result-row" style="margin-top:20px"><span>Bank</span><strong>${bank}</strong></div>
+<div class="result-row"><span>Jumlah</span><strong>${rupiah(pendingTransaction.amount)}</strong></div>
+<div class="result-row"><span>Batas pembayaran</span><strong>5 menit</strong></div>
+</div>
+
+<p class="modal-desc" style="margin-top:15px">Instruksi: Buka mobile banking, pilih transfer Virtual Account, masukkan nomor VA dan periksa jumlah pembayaran.</p>
+
+<button class="primary-btn" style="width:100%" onclick="processPayment()">Konfirmasi Pembayaran</button>
+`);
+
+}else if(selectedMethod==="QRIS"){
+
+openModal(`
+<h2>Pembayaran QRIS</h2>
+<p class="modal-desc">Pindai kode QR berikut untuk melanjutkan pembayaran.</p>
+
+<div class="card" style="text-align:center">
+<div id="qrcode"></div>
+<strong>${rupiah(pendingTransaction.amount)}</strong>
+<p class="modal-desc" style="margin-top:10px">Berlaku selama 5 menit</p>
+<strong id="qrCountdown" style="color:var(--danger);font-size:20px">05:00</strong>
+</div>
+
+<button class="primary-btn" style="width:100%;margin-top:18px" onclick="processPayment()">Konfirmasi Pembayaran</button>
+`);
+
+const qrData="BAYARKITA|"+pendingTransaction.amount+"|"+Date.now();
+
+if(typeof QRCode!=="undefined"){
+new QRCode(document.getElementById("qrcode"),{
+text:qrData,
+width:180,
+height:180
+});
+}else{
+document.getElementById("qrcode").innerHTML="<p style='font-size:12px;color:var(--muted)'>Pustaka QR tidak tersedia. Gunakan simulasi konfirmasi pembayaran.</p>";
+}
+
+startCountdown();
+
+}else{
+
+const code="BK"+Date.now().toString().slice(-10);
+
+openModal(`
+<h2>Kode Pembayaran Teller</h2>
+<p class="modal-desc">Tunjukkan kode pembayaran berikut kepada petugas kasir.</p>
+
+<div class="card" style="text-align:center">
+<small>Kode Pembayaran</small>
+<div class="va-number">${code}</div>
+<div class="result-row"><span>Lokasi</span><strong>Kantor Layanan BayarKita</strong></div>
+<div class="result-row"><span>Alamat</span><strong>Jl. Raya Bojongsari, Depok</strong></div>
+<div class="result-row"><span>Jumlah</span><strong>${rupiah(pendingTransaction.amount)}</strong></div>
+</div>
+
+<button class="primary-btn" style="width:100%;margin-top:18px" onclick="processPayment()">Konfirmasi Pembayaran</button>
+`);
+}
+}
+
+// ======================================
+// HITUNG MUNDUR QRIS
+// ======================================
+
+function startCountdown(){
+let remaining=300;
+
+if(qrcodeTimer)clearInterval(qrcodeTimer);
+
+qrcodeTimer=setInterval(()=>{
+remaining--;
+
+const el=document.getElementById("qrCountdown");
+
+if(!el){
+clearInterval(qrcodeTimer);
+return;
+}
+
+el.textContent=
+String(Math.floor(remaining/60)).padStart(2,"0")+":"+
+String(remaining%60).padStart(2,"0");
+
+if(remaining<=0){
+clearInterval(qrcodeTimer);
+el.textContent="Waktu pembayaran habis";
+}
+},1000);
+}
+
+function copyText(text){
+if(navigator.clipboard){
+navigator.clipboard.writeText(text).then(()=>showToast("Nomor berhasil disalin."));
+}else{
+showToast("Nomor: "+text);
+}
+}
+
+// ======================================
+// PROSES TRANSAKSI
+// ======================================
+
+function processPayment(){
+
+if(paymentProcessing){
+showToast("Pembayaran sedang diproses. Tunggu sebentar.");
+return;
+}
+
+if(!pendingTransaction){
+showToast("Tidak ada transaksi yang sedang diproses.");
+return;
+}
+
+paymentProcessing=true;
+const button=document.querySelector("#modalBody .primary-btn");
+
+if(button){
+button.disabled=true;
+button.innerHTML='<span class="spinner"></span> Memproses pembayaran...';
+}
+
+setTimeout(()=>{
+
+if(qrcodeTimer)clearInterval(qrcodeTimer);
+
+const t={
+id:"BK-"+Date.now(),
+date:new Date().toISOString(),
+category:pendingTransaction.category,
+service:pendingTransaction.service,
+customer:pendingTransaction.customer,
+number:pendingTransaction.number,
+amount:pendingTransaction.amount,
+method:selectedMethod,
+status:"Berhasil",
+provider:pendingTransaction.provider||"",
+product:pendingTransaction.product||""
+};
+
+transactions.unshift(t);
+
+if(pendingTransaction.billKey){
+paidBills.push(pendingTransaction.billKey);
+}
+
+if(pendingTransaction.sppIndexes){
+const student=sppData[pendingTransaction.sppNim];
+pendingTransaction.sppIndexes.forEach(i=>{
+student.items[i].status="paid";
+});
+}
+
+saveData();
+refreshDashboard();
+renderHistory();
+showReceipt(t);
+pendingTransaction=null;
+paymentProcessing=false;
+
+},1300);
+}
+
+// ======================================
+// STRUK PEMBAYARAN
+// ======================================
+
+function showReceipt(t){
+openModal(`
+<div style="text-align:center;padding:15px 0">
+<div style="width:65px;height:65px;border-radius:50%;background:#e4f7ed;color:#16a36a;display:grid;place-items:center;margin:0 auto 15px;font-size:30px">
+<i class="fa-solid fa-check"></i>
+</div>
+<h2>Pembayaran Berhasil!</h2>
+<p class="modal-desc">Transaksi Anda telah berhasil diproses.</p>
+</div>
+
+<div class="card" id="receiptDetails">
+<div style="text-align:center;padding-bottom:17px;border-bottom:1px dashed var(--border)">
+<h3 style="color:var(--primary)">BayarKita</h3>
+<small style="color:var(--muted)">BUKTI PEMBAYARAN</small>
+</div>
+
+<div class="result-row"><span>ID Transaksi</span><strong>${t.id}</strong></div>
+<div class="result-row"><span>Tanggal</span><strong>${new Date(t.date).toLocaleString("id-ID")}</strong></div>
+<div class="result-row"><span>Layanan</span><strong>${t.service}</strong></div>
+<div class="result-row"><span>Pelanggan</span><strong>${t.customer}</strong></div>
+<div class="result-row"><span>Metode</span><strong>${t.method}</strong></div>
+<div class="result-row total"><span>Total Dibayar</span><strong>${rupiah(t.amount)}</strong></div>
+
+<div style="text-align:center;padding:15px">
+<span class="status success">PEMBAYARAN BERHASIL</span>
+</div>
+</div>
+
+<div class="modal-actions">
+<button class="secondary-btn" onclick="printTransaction('${t.id}')">
+<i class="fa-solid fa-print"></i> Cetak Struk
+</button>
+<button class="primary-btn" onclick="closeModal();showToast('Transaksi berhasil disimpan.')">Selesai</button>
+</div>
+`);
+}
+
+// ======================================
+// RIWAYAT TRANSAKSI
+// ======================================
+
+function renderHistory(){
+
+const search=(document.getElementById("historySearch")?.value||"").toLowerCase();
+const filter=document.getElementById("historyFilter")?.value||"all";
+
+const list=transactions.filter(t=>
+(filter==="all"||t.category===filter)&&
+(t.id.toLowerCase().includes(search)||
+t.service.toLowerCase().includes(search)||
+t.customer.toLowerCase().includes(search))
+);
+
+const body=document.getElementById("historyBody");
+if(!body)return;
+
+body.innerHTML=list.map(t=>`
+<tr>
+<td><strong>${t.id}</strong></td>
+<td>${new Date(t.date).toLocaleDateString("id-ID")}</td>
+<td>${t.service}</td>
+<td>${t.customer}</td>
+<td><strong>${rupiah(t.amount)}</strong></td>
+<td>${t.method}</td>
+<td><span class="status success">${t.status}</span></td>
+<td>
+<button class="secondary-btn" onclick="printTransaction('${t.id}')">
+<i class="fa-solid fa-print"></i>
+</button>
+</td>
+</tr>`).join("");
+
+document.getElementById("historyEmpty").innerHTML=
+list.length?"":'<div class="empty"><i class="fa-solid fa-receipt"></i><p>Belum ada transaksi.</p></div>';
+}
+
+// ======================================
+// HAPUS RIWAYAT TRANSAKSI
+// ======================================
+
+function clearHistory(){
+
+if(!transactions.length){
+showToast("Riwayat masih kosong.");
+return;
+}
+
+openModal(`
+<h2>Hapus Riwayat Transaksi?</h2>
+<p class="modal-desc">Seluruh catatan transaksi akan dihapus. Tindakan ini tidak dapat dibatalkan.</p>
+
+<div class="modal-actions">
+<button class="secondary-btn" onclick="closeModal()">Batal</button>
+<button class="danger-btn" onclick="transactions=[];saveData();renderHistory();refreshDashboard();closeModal();showToast('Riwayat transaksi berhasil dihapus.')">Hapus Semua</button>
+</div>
+`);
+}
+
+// ======================================
+// DASHBOARD DAN STATISTIK
+// ======================================
+
+function refreshDashboard(){
+
+const statTransactions=document.getElementById("statTransactions");
+const statExpense=document.getElementById("statExpense");
+
+if(statTransactions)statTransactions.textContent=transactions.length;
+
+if(statExpense){
+statExpense.textContent=rupiah(
+transactions.reduce((s,t)=>s+t.amount,0)
+);
+}
+
+const pending=Object.keys(sppData).reduce((s,n)=>
+s+sppData[n].items.filter(i=>i.status==="unpaid").length,0
+);
+
+document.getElementById("statPending").textContent=
+pending+
+Object.keys(billData).reduce((s,k)=>
+s+Object.keys(billData[k]).filter(n=>!paidBills.includes(k+n)).length,0
+);
+
+const recent=document.getElementById("recentTransactions");
+
+if(!recent){renderChart();return;}
+
+recent.innerHTML=transactions.slice(0,5).map(t=>`
+<tr>
+<td>
+<strong>${t.service}</strong><br>
+<small style="color:var(--muted)">${t.customer}</small>
+</td>
+<td>${new Date(t.date).toLocaleDateString("id-ID")}</td>
+<td><strong>${rupiah(t.amount)}</strong></td>
+<td><span class="status success">Berhasil</span></td>
+</tr>
+`).join("");
+
+if(!transactions.length){
+recent.innerHTML='<tr><td colspan="4" class="empty">Belum ada transaksi.</td></tr>';
+}
+
+renderChart();
+}
+
+function renderChart(){
+
+const canvas=document.getElementById("expenseChart");
+
+if(!canvas || typeof Chart==="undefined")return;
+
+if(chartInstance)chartInstance.destroy();
+
+const categories=["PLN","PDAM","Internet","Seminar","SPP","Pulsa","Paket Data"];
+
+const values=categories.map(c=>
+transactions.filter(t=>t.category===c).reduce((s,t)=>s+t.amount,0)
+);
+
+chartInstance=new Chart(canvas,{
+type:"bar",
+data:{
+labels:categories,
+datasets:[{
+label:"Pengeluaran",
+data:values,
+backgroundColor:"#14b8a6",
+borderRadius:6
+}]
+},
+options:{
+responsive:true,
+plugins:{legend:{display:false}},
+scales:{
+y:{
+beginAtZero:true,
+ticks:{
+callback:v=>"Rp "+v.toLocaleString("id-ID")
+}
+}
+}
+}
+});
+}
+
+// ======================================
+// CETAK BUKTI PEMBAYARAN
+// ======================================
+
+function printTransaction(id){
+
+const t=transactions.find(x=>x.id===id);
+if(!t)return;
+
+document.getElementById("printReceipt").innerHTML=`
+<div style="max-width:450px;margin:auto;font-family:Arial,sans-serif">
+<div style="text-align:center;border-bottom:2px dashed #999;padding-bottom:20px">
+<h2>BayarKita</h2>
+<p>BUKTI PEMBAYARAN</p>
+</div>
+
+<p style="margin-top:25px">ID Transaksi: ${t.id}</p>
+<p>Tanggal: ${new Date(t.date).toLocaleString("id-ID")}</p>
+<hr style="margin:15px 0">
+<p>Layanan: ${t.service}</p>
+<p>Pelanggan: ${t.customer}</p>
+<p>Nomor: ${t.number}</p>
+<p>Metode Pembayaran: ${t.method}</p>
+<hr style="margin:15px 0">
+<h3>Total: ${rupiah(t.amount)}</h3>
+<p style="margin-top:30px;text-align:center">Pembayaran Berhasil</p>
+<p style="text-align:center;margin-top:10px">Terima kasih telah menggunakan BayarKita.</p>
+</div>
+`;
+
+window.print();
+}
+
+// ======================================
+// INISIALISASI TEMA DAN LOGIN
+// ======================================
+
+try{
+if(localStorage.getItem("bayarkita_theme")==="dark"){
+document.body.classList.add("theme-dark");
+
+document.querySelectorAll('[title="Ubah tema"] i').forEach(icon=>{
+icon.className="fa-solid fa-sun";
+});
+}
+}catch(error){
+console.warn("Tema tidak dapat dimuat:",error);
+}
+
+// Pastikan tombol login selalu terhubung ke fungsi login.
+const loginForm=document.getElementById("loginForm");
+
+if(loginForm){
+loginForm.addEventListener("submit",handleLogin);
+}
+
+// Memulihkan sesi jika halaman dimuat ulang.
+let savedUser=null;
+
+try{
+savedUser=sessionStorage.getItem("bayarkita_user");
+}catch(error){
+console.warn("Sesi tidak dapat dibaca",error);
+}
+
+if(savedUser){
+try{
+const parsed=JSON.parse(savedUser);
+
+if(parsed && accounts.some(a=>a.username===parsed.username)){
+currentUser=accounts.find(a=>a.username===parsed.username);
+enterApp();
+}else{
+sessionStorage.removeItem("bayarkita_user");
+}
+}catch(error){
+try{
+sessionStorage.removeItem("bayarkita_user");
+}catch(e){}
+}
+}
+</script>
 </body>
 </html>
-```[cite: 3]
-
-Agar seluruh fitur dan gaya tampilannya berjalan normal, file ini perlu tetap berada di dalam folder `BayarKita/` bersama `css/style.css`, `js/*.js`, dan `assets/images/logo.svg` (semuanya sudah tersedia di **`BayarKita_UAS_Pemrograman_Web_II.zip`**)[cite: 1, 2, 3].
